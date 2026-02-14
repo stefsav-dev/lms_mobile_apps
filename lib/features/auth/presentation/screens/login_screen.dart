@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../application/cubit/auth_cubit.dart';
 import '../../application/state/auth_state.dart';
-import '../widgets/auth_form.dart';
 import '../widgets/custom_text_field.dart';
-import 'package:flutter/services.dart';
 
 class LoginScreen extends StatelessWidget {
   final VoidCallback showRegisterPage;
@@ -32,7 +30,7 @@ class LoginScreen extends StatelessWidget {
                 children: [
                   // Logo/Icon
                   Icon(
-                    Icons.lock_person,
+                    Icons.school,
                     size: 100,
                     color: Colors.blue[700],
                   ),
@@ -41,7 +39,7 @@ class LoginScreen extends StatelessWidget {
                   
                   // Title
                   Text(
-                    'Selamat Datang Kembali',
+                    'Learning Management System',
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
@@ -127,7 +125,6 @@ class LoginScreen extends StatelessWidget {
                             
                             const SizedBox(height: 20),
                             
-                            // Login Button
                             BlocConsumer<AuthCubit, AuthState>(
                               listener: (context, state) {
                                 if (state is AuthError) {
@@ -135,8 +132,35 @@ class LoginScreen extends StatelessWidget {
                                     SnackBar(
                                       content: Text(state.message),
                                       backgroundColor: Colors.red,
+                                      behavior: SnackBarBehavior.floating,
                                     ),
                                   );
+                                } else if (state is AuthAuthenticated) {
+                                  // Tampilkan pesan sukses
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Row(
+                                        children: [
+                                          const Icon(Icons.check_circle, color: Colors.white),
+                                          const SizedBox(width: 12),
+                                          Expanded(
+                                            child: Text(
+                                              'Login berhasil! Selamat datang ${state.email}',
+                                              style: const TextStyle(fontWeight: FontWeight.bold),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      backgroundColor: Colors.green,
+                                      behavior: SnackBarBehavior.floating,
+                                      duration: const Duration(seconds: 2),
+                                    ),
+                                  );
+                                  
+                                  // TAMBAHKAN NAVIGASI KE HOME SCREEN
+                                  Navigator.of(context).pushReplacementNamed('/home');
+                                  
+                                  print('AuthAuthenticated diterima di LoginScreen - Navigasi ke Home');
                                 }
                               },
                               builder: (context, state) {
@@ -148,6 +172,7 @@ class LoginScreen extends StatelessWidget {
                                         ? null
                                         : () {
                                             if (formKey.currentState!.validate()) {
+                                              print('Tombol MASUK ditekan');
                                               context.read<AuthCubit>().login(
                                                 emailController.text.trim(),
                                                 passwordController.text.trim(),
@@ -246,6 +271,21 @@ class LoginScreen extends StatelessWidget {
                           'assets/google.png',
                           height: 30,
                           width: 30,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(
+                              height: 30,
+                              width: 30,
+                              decoration: BoxDecoration(
+                                color: Colors.grey[200],
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: const Icon(
+                                Icons.g_mobiledata,
+                                color: Colors.red,
+                                size: 24,
+                              ),
+                            );
+                          },
                         ),
                         style: IconButton.styleFrom(
                           backgroundColor: Colors.white,
@@ -264,6 +304,21 @@ class LoginScreen extends StatelessWidget {
                           'assets/facebook.png',
                           height: 30,
                           width: 30,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(
+                              height: 30,
+                              width: 30,
+                              decoration: BoxDecoration(
+                                color: Colors.grey[200],
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: const Icon(
+                                Icons.facebook,
+                                color: Colors.blue,
+                                size: 24,
+                              ),
+                            );
+                          },
                         ),
                         style: IconButton.styleFrom(
                           backgroundColor: Colors.white,
